@@ -283,8 +283,8 @@
     <section id="view-admin" class="hidden space-y-5">
       <div id="adminLoginBox" class="bg-white rounded-2xl border border-slate-200 p-6 max-w-md mx-auto card-shadow space-y-4">
         <h2 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-lock text-bcc-700 mr-2"></i>Admin Dashboard Login</h2>
-        <input id="adminEmail" type="email" value="csfofficial01@gmail.com" placeholder="Admin Email (csfofficial01@gmail.com)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-        <input id="adminPass" type="password" placeholder="Passcode (Demo: bcc2026)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <input id="adminEmail" type="email" value="" placeholder="" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <input id="adminPass" type="password" value="" placeholder="" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
         <button id="adminLoginBtn" type="button" class="w-full py-2.5 rounded-xl bg-bcc-700 hover:bg-bcc-800 text-white font-semibold text-sm cursor-pointer">লগইন করুন</button>
         <p id="adminErr" class="text-xs text-red-600 hidden font-medium"></p>
         <p id="adminLockTimer" class="text-xs text-amber-700 hidden font-mono font-semibold"></p>
@@ -578,7 +578,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-2 border-t border-slate-100">
                 <input id="id-${idx}" value="${escapeHtml(x.id)}" class="rounded-lg border px-2.5 py-1.5 text-sm font-mono" />
                 <input id="chg-${idx}" type="number" value="${Number(x.serviceCharge) || 0}" placeholder="Charge (৳)" class="rounded-lg border px-2.5 py-1.5 text-sm" />
-                <input id="num-${idx}" type="tel" value="${escapeHtml(x.paymentNumber || '')}" placeholder="পেমেন্ট নম্বর (01XXXXXXXXX)" class="rounded-lg border px-2.5 py-1.5 text-sm font-mono" />
+                <input id="num-${idx}" type="text" value="${escapeHtml(x.paymentNumber || '')}" placeholder="বিকাশ/নগদ/রকেট নম্বর" class="rounded-lg border px-2.5 py-1.5 text-sm" />
                 <select id="pay-${idx}" class="rounded-lg border px-2.5 py-1.5 text-sm bg-white">
                   <option ${x.paymentStatus === 'Unverified' ? 'selected' : ''}>Unverified</option>
                   <option ${x.paymentStatus === 'Payment Pending' ? 'selected' : ''}>Payment Pending</option>
