@@ -1,0 +1,351 @@
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BCC Complaint Management System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Hind Siliguri (Bengali) & Inter (English/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bcc: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#0a4d9c',
+              800: '#083b7a',
+              900: '#062c5c',
+            }
+          },
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Inter"', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(10, 77, 156, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="glass-nav border-b border-slate-200/80 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('submit')">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-bcc-700 to-bcc-600 text-white flex items-center justify-center shadow-md shadow-bcc-700/20">
+              <i class="fa-solid fa-shield-halved text-lg"></i>
+            </div>
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight tracking-tight">
+                BCC <span class="text-bcc-700">Complaint System</span>
+              </h1>
+              <p class="text-[11px] font-medium text-slate-500">বেসরকারি সাইবার সাপোর্ট ও অভিযোগ ব্যবস্থাপনা</p>
+            </div>
+          </div>
+          <span class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-bcc-50 text-bcc-700 border border-bcc-100">
+            <i class="fa-solid fa-lock text-[10px]"></i> Secure
+          </span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 overflow-x-auto">
+          <button id="nav-submit" onclick="switchView('submit')"
+            class="nav-btn flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-bcc-700 shadow-sm">
+            <i class="fa-solid fa-file-circle-plus"></i>
+            <span>অভিযোগ জমা দিন</span>
+          </button>
+          <button id="nav-track" onclick="switchView('track')"
+            class="nav-btn flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+            <span>ট্র্যাক করুন</span>
+          </button>
+          <button id="nav-admin" onclick="openAdminTab()"
+            class="nav-btn flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Admin Dashboard</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: COMPLAINT SUBMISSION FORM          -->
+    <!-- ========================================== -->
+    <section id="view-submit" class="fade-in max-w-4xl mx-auto">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-bcc-700 via-bcc-600 to-blue-600 rounded-2xl p-6 sm:p-8 text-white mb-6 shadow-lg shadow-bcc-700/15 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-medium mb-3">
+              <i class="fa-solid fa-circle-check text-emerald-300"></i> Official BCC Portal
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">অনলাইন অভিযোগ দাখিল ফর্ম</h2>
+            <p class="text-blue-100 text-sm sm:text-base mt-1 max-w-2xl">
+              অনুগ্রহ করে নিচের প্রতিটি সেকশন সঠিক ও নির্ভুল তথ্য দিয়ে পূরণ করুন। আপনার তথ্য সম্পূর্ণ গোপন ও সুরক্ষিত রাখা হবে।
+            </p>
+          </div>
+          <div class="hidden sm:flex w-16 h-16 rounded-2xl bg-white/15 border border-white/20 items-center justify-center shrink-0">
+            <i class="fa-solid fa-file-shield text-3xl text-white"></i>
+          </div>
+        </div>
+        <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-white/5 rounded-full pointer-events-none"></div>
+        <div class="absolute right-20 -top-12 w-32 h-32 bg-white/5 rounded-full pointer-events-none"></div>
+      </div>
+
+      <!-- Form Error Banner (Hidden by default) -->
+      <div id="form-error-banner" class="hidden mb-6 bg-red-50 border border-red-200 text-red-800 rounded-xl p-4 flex items-start gap-3">
+        <i class="fa-solid fa-circle-exclamation text-red-500 mt-0.5 text-lg"></i>
+        <div class="text-sm">
+          <p class="font-bold">দয়া করে প্রয়োজনীয় তথ্যগুলো সঠিকভাবে পূরণ করুন</p>
+          <p id="form-error-text" class="mt-0.5 text-red-700"></p>
+        </div>
+      </div>
+
+      <form id="complaint-form" novalidate class="space-y-6">
+
+        <!-- SECTION 01: Personal Information -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow overflow-hidden">
+          <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-bcc-700 text-white text-xs font-bold tracking-wide">SECTION 01</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-800">Personal Information <span class="text-slate-400 font-normal text-sm hidden sm:inline">• ব্যক্তিগত তথ্য</span></h3>
+            </div>
+            <i class="fa-solid fa-user text-bcc-600/70"></i>
+          </div>
+          <div class="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <div class="sm:col-span-2">
+              <label for="fullName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Full Name (পূর্ণ নাম) <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="fullName" name="fullName" required placeholder="আপনার পূর্ণ নাম লিখুন"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+
+            <div>
+              <label for="fatherName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Father's Name (পিতার নাম)
+              </label>
+              <input type="text" id="fatherName" name="fatherName" placeholder="পিতার নাম লিখুন"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+
+            <div>
+              <label for="motherName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Mother's Name (মাতার নাম)
+              </label>
+              <input type="text" id="motherName" name="motherName" placeholder="মাতার নাম লিখুন"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="currentAddress" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Current Address (বর্তমান ঠিকানা) <span class="text-red-500">*</span>
+              </label>
+              <textarea id="currentAddress" name="currentAddress" rows="2" required placeholder="বাসা/হোল্ডিং, রোড, এলাকা লিখুন"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm"></textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="permanentAddress" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Permanent Address (স্থায়ী ঠিকানা)
+              </label>
+              <textarea id="permanentAddress" name="permanentAddress" rows="2" placeholder="স্থায়ী ঠিকানা (যদি বর্তমান ঠিকানা থেকে আলাদা হয়)"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm"></textarea>
+            </div>
+
+            <div>
+              <label for="district" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                District (জেলা) <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="district" name="district" required placeholder="যেমন: খুলনা, ঢাকা"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+
+            <div>
+              <label for="upazila" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Police Station / Upazila (থানা / উপজেলা) <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="upazila" name="upazila" required placeholder="থানা বা উপজেলার নাম লিখুন"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+
+            <div class="sm:col-span-2 sm:w-1/2">
+              <label for="nationality" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Nationality (জাতীয়তা)
+              </label>
+              <input type="text" id="nationality" name="nationality" value="Bangladeshi"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm bg-slate-50/50" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 02: Contact Information -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow overflow-hidden">
+          <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-bcc-700 text-white text-xs font-bold tracking-wide">SECTION 02</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-800">Contact Information <span class="text-slate-400 font-normal text-sm hidden sm:inline">• যোগাযোগের তথ্য</span></h3>
+            </div>
+            <i class="fa-solid fa-phone-volume text-bcc-600/70"></i>
+          </div>
+          <div class="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <div>
+              <label for="primaryMobile" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Primary Mobile Number (প্রাথমিক মোবাইল নম্বর) <span class="text-red-500">*</span>
+              </label>
+              <input type="tel" id="primaryMobile" name="primaryMobile" required placeholder="01XXXXXXXXX"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+              <p class="text-[11px] text-slate-500 mt-1">কমপক্ষে ১১ সংখ্যার বৈধ মোবাইল নম্বর দিন।</p>
+            </div>
+
+            <div>
+              <label for="altMobile" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Alternative Mobile Number (বিকল্প মোবাইল নম্বর)
+              </label>
+              <input type="tel" id="altMobile" name="altMobile" placeholder="01XXXXXXXXX (ঐচ্ছিক)"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+
+            <div>
+              <label for="whatsappNumber" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                WhatsApp Number (হোয়াটসঅ্যাপ নম্বর)
+              </label>
+              <input type="tel" id="whatsappNumber" name="whatsappNumber" placeholder="01XXXXXXXXX (ঐচ্ছিক)"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+
+            <div>
+              <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Email Address (ইমেইল ঠিকানা)
+              </label>
+              <input type="email" id="email" name="email" placeholder="example@mail.com (ঐচ্ছিক)"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 03: Complaint Information -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow overflow-hidden">
+          <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-bcc-700 text-white text-xs font-bold tracking-wide">SECTION 03</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-800">Complaint Information <span class="text-slate-400 font-normal text-sm hidden sm:inline">• অভিযোগের বিবরণ</span></h3>
+            </div>
+            <i class="fa-solid fa-triangle-exclamation text-bcc-600/70"></i>
+          </div>
+          <div class="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <div class="sm:col-span-2">
+              <label for="category" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Complaint Category (অভিযোগের ধরন) <span class="text-red-500">*</span>
+              </label>
+              <select id="category" name="category" required
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm bg-white">
+                <option value="">-- অভিযোগের ধরন নির্বাচন করুন --</option>
+                <option value="Online Fraud">Online Fraud</option>
+                <option value="Facebook / Social Media Issues">Facebook / Social Media Issues</option>
+                <option value="Hacked Account / Account Issues">Hacked Account / Account Issues</option>
+                <option value="Cyber Harassment">Cyber Harassment</option>
+                <option value="Fake ID / Identity Impersonation">Fake ID / Identity Impersonation</option>
+                <option value="Blackmail / Threat">Blackmail / Threat</option>
+                <option value="Online Financial Fraud">Online Financial Fraud</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="incidentDate" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Incident Date (ঘটনার তারিখ) <span class="text-red-500">*</span>
+              </label>
+              <input type="date" id="incidentDate" name="incidentDate" required
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+
+            <div>
+              <label for="incidentTime" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Incident Time (ঘটনার আনুমানিক সময়)
+              </label>
+              <input type="time" id="incidentTime" name="incidentTime"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="relatedEntity" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Related Person / Account / Website (সংশ্লিষ্ট ব্যক্তি / অ্যাকাউন্ট / ওয়েবসাইট)
+              </label>
+              <input type="text" id="relatedEntity" name="relatedEntity" placeholder="অভিযুক্ত ব্যক্তি, ফেসবুক আইডি বা ওয়েবসাইটের নাম"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="description" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Detailed Complaint Description (অভিযোগের বিস্তারিত বিবরণ) <span class="text-red-500">*</span>
+              </label>
+              <textarea id="description" name="description" rows="4" required placeholder="ঘটনাটি কীভাবে ঘটেছে তা বিস্তারিত লিখুন..."
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm"></textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="assistanceNeeded" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                What Assistance Do You Need? (আপনি কী ধরনের সহায়তা চান?) <span class="text-red-500">*</span>
+              </label>
+              <textarea id="assistanceNeeded" name="assistanceNeeded" rows="2" required placeholder="যেমন: অ্যাকাউন্ট রিকভারি, ফেক আইডি রিপোর্ট বা আইনি পরামর্শ..."
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-bcc-600 focus:ring-2 focus:ring-bcc-100 outline-none transition text-sm"></textarea>
+            </d
