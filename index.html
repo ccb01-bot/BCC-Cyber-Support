@@ -283,6 +283,7 @@
     <section id="view-admin" class="hidden space-y-5">
       <div id="adminLoginBox" class="bg-white rounded-2xl border border-slate-200 p-6 max-w-md mx-auto card-shadow space-y-4">
         <h2 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-lock text-bcc-700 mr-2"></i>Admin Dashboard Login</h2>
+        <input id="adminEmail" type="email" value="csfofficial01@gmail.com" placeholder="Admin Email (csfofficial01@gmail.com)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
         <input id="adminPass" type="password" placeholder="Passcode (Demo: bcc2026)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
         <button id="adminLoginBtn" type="button" class="w-full py-2.5 rounded-xl bg-bcc-700 hover:bg-bcc-800 text-white font-semibold text-sm cursor-pointer">লগইন করুন</button>
         <p id="adminErr" class="text-xs text-red-600 hidden font-medium"></p>
@@ -322,6 +323,7 @@
       const ADMIN_AUTH_KEY = 'bcc_admin_auth_v1';
       const ADMIN_FAIL_KEY = 'bcc_admin_fail_v1';
       const ADMIN_LOCK_KEY = 'bcc_admin_lock_v1';
+      const ADMIN_EMAIL = 'csfofficial01@gmail.com';
       const ADMIN_PASSCODE = 'bcc2026';
       const MAX_ADMIN_ATTEMPTS = 2;
       const LOCKOUT_MS = 5 * 60 * 1000;
@@ -341,6 +343,7 @@
         try {
           if (!window.emailjs || EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') return;
           emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+            to_email: ADMIN_EMAIL,
             time: new Date().toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka' }),
             status: statusText,
             attempts: attemptsCount,
@@ -366,6 +369,7 @@
         evidenceDesc: 'স্ক্রিনশট সংরক্ষিত',
         evidenceFile: 'N/A',
         serviceCharge: 0,
+        paymentNumber: '',
         paymentStatus: 'Unverified',
         status: 'Pending Review'
       }];
@@ -407,6 +411,7 @@
 
       function updateLockUI() {
         const until = getLockUntil();
+        const emailInput = document.getElementById('adminEmail');
         const input = document.getElementById('adminPass');
         const btn = document.getElementById('adminLoginBtn');
         const timerEl = document.getElementById('adminLockTimer');
@@ -417,6 +422,7 @@
           const leftSec = Math.ceil((until - Date.now()) / 1000);
           const mins = String(Math.floor(leftSec / 60)).padStart(2, '0');
           const secs = String(leftSec % 60).padStart(2, '0');
+          if (emailInput) emailInput.disabled = true;
           input.disabled = true;
           btn.disabled = true;
           btn.classList.add('opacity-60', 'cursor-not-allowed');
@@ -438,6 +444,7 @@
             }, 1000);
           }
         } else {
+          if (emailInput) emailInput.disabled = false;
           input.disabled = false;
           btn.disabled = false;
           btn.classList.remove('opacity-60', 'cursor-not-allowed');
@@ -488,16 +495,19 @@
             <div><strong>Incident Date:</strong> ${escapeHtml(item.incidentDate)}</div>
             <div><strong>Service Charge:</strong> ৳${Number(item.serviceCharge) || 0}</div>
             <div><strong>Payment:</strong> ${escapeHtml(item.paymentStatus)}</div>
+            ${item.paymentNumber ? `<div class="sm:col-span-2"><strong>Payment Number:</strong> <span class="font-mono">${escapeHtml(item.paymentNumber)}</span></div>` : ''}
           </div>`;
       }
 
       function adminLogin() {
         if (getLockUntil() > 0) { updateLockUI(); return; }
+        const emailInput = document.getElementById('adminEmail');
         const input = document.getElementById('adminPass');
         const errEl = document.getElementById('adminErr');
+        const email = (emailInput?.value || '').trim().toLowerCase();
         const pass = (input?.value || '').trim();
 
-        if (pass === ADMIN_PASSCODE) {
+        if (email === ADMIN_EMAIL && pass === ADMIN_PASSCODE) {
           try {
             localStorage.removeItem(ADMIN_FAIL_KEY);
             localStorage.removeItem(ADMIN_LOCK_KEY);
@@ -518,11 +528,11 @@
 
         if (fails >= MAX_ADMIN_ATTEMPTS) {
           try { localStorage.setItem(ADMIN_LOCK_KEY, String(Date.now() + LOCKOUT_MS)); } catch (_) {}
-          sendLoginAlert('২ বার ভুল পাসকোড — ড্যাশবোর্ড লক করা হয়েছে', fails);
+          sendLoginAlert('২ বার ভুল ইমেইল/পাসকোড — ড্যাশবোর্ড লক করা হয়েছে', fails);
           updateLockUI();
         } else {
-          sendLoginAlert('ভুল পাসকোড দিয়ে লগইন চেষ্টা', fails);
-          errEl.textContent = `ভুল পাসকোড! (${fails}/${MAX_ADMIN_ATTEMPTS} বার ভুল — আর মাত্র ${MAX_ADMIN_ATTEMPTS - fails} বার চেষ্টা করতে পারবেন।)`;
+          sendLoginAlert('ভুল ইমেইল/পাসকোড দিয়ে লগইন চেষ্টা', fails);
+          errEl.textContent = `ভুল ইমেইল বা পাসকোড! (${fails}/${MAX_ADMIN_ATTEMPTS} বার ভুল — আর মাত্র ${MAX_ADMIN_ATTEMPTS - fails} বার চেষ্টা করতে পারবেন।)`;
           errEl.classList.remove('hidden');
         }
       }
@@ -565,9 +575,10 @@
               </div>
               <p class="text-sm text-slate-700">${escapeHtml(x.description)}</p>
               <p class="text-xs text-slate-500">Address: ${escapeHtml(x.currentAddress)}, ${escapeHtml(x.upazila)}, ${escapeHtml(x.district)} • Phone: ${escapeHtml(x.primaryPhone)} • Evidence File: ${escapeHtml(x.evidenceFile)}</p>
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100">
+              <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-2 border-t border-slate-100">
                 <input id="id-${idx}" value="${escapeHtml(x.id)}" class="rounded-lg border px-2.5 py-1.5 text-sm font-mono" />
                 <input id="chg-${idx}" type="number" value="${Number(x.serviceCharge) || 0}" placeholder="Charge (৳)" class="rounded-lg border px-2.5 py-1.5 text-sm" />
+                <input id="num-${idx}" type="tel" value="${escapeHtml(x.paymentNumber || '')}" placeholder="পেমেন্ট নম্বর (01XXXXXXXXX)" class="rounded-lg border px-2.5 py-1.5 text-sm font-mono" />
                 <select id="pay-${idx}" class="rounded-lg border px-2.5 py-1.5 text-sm bg-white">
                   <option ${x.paymentStatus === 'Unverified' ? 'selected' : ''}>Unverified</option>
                   <option ${x.paymentStatus === 'Payment Pending' ? 'selected' : ''}>Payment Pending</option>
@@ -619,12 +630,13 @@
           const nextId = (document.getElementById(`id-${idx}`)?.value || '').trim() || oldId;
           target.id = nextId;
           target.serviceCharge = Number(document.getElementById(`chg-${idx}`)?.value) || 0;
+          target.paymentNumber = (document.getElementById(`num-${idx}`)?.value || '').trim();
           target.paymentStatus = document.getElementById(`pay-${idx}`)?.value || 'Unverified';
           target.status = document.getElementById(`st-${idx}`)?.value || 'Pending Review';
           saveData(list);
           renderAdmin();
           const notice = document.getElementById('adminNotice');
-          notice.textContent = `আপডেট সংরক্ষিত হয়েছে: ${nextId} (${target.status} • ${target.paymentStatus} • ৳${target.serviceCharge})`;
+          notice.textContent = `আপডেট সংরক্ষিত হয়েছে: ${nextId} (${target.status} • ${target.paymentStatus} • ৳${target.serviceCharge}${target.paymentNumber ? ' • ' + target.paymentNumber : ''})`;
           notice.classList.remove('hidden');
         }
       });
@@ -678,6 +690,7 @@
           evidenceDesc: fd.get('evidenceDesc') || '',
           evidenceFile: file ? file.name : 'None',
           serviceCharge: 0,
+          paymentNumber: '',
           paymentStatus: 'Unverified',
           status: 'Pending Review'
         };
